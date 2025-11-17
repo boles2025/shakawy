@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وحدة تكنولوجيا المعلومات - كلية الطب البيطري</title>
+    
+    <!-- Google Fonts (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #0d3b66; /* Deep Blue */
+            --secondary: #f9a825; /* Yellow/Gold */
+            --light: #f4f4f4;
+            --dark: #222222;
+            --success: #2e7d32;
+            --danger: #d32f2f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(45deg, #1e3c72, #2a5298, #0d3b66, #2c3e50);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 80px); /* (100vh - footer height) */
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        header .icon {
+            font-size: 4rem;
+            color: var(--secondary);
+            text-shadow: 0 0 15px rgba(249, 168, 37, 0.7);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-top: 10px;
+        }
+        header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+        header h3 {
+            font-size: 1.4rem;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        /* Content Wrapper (Cards) */
+        .content-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .card {
+            width: 300px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: popIn 0.5s ease-out backwards;
+        }
+        
+        .card:nth-child(1) { animation-delay: 0.2s; }
+        .card:nth-child(2) { animation-delay: 0.4s; }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .card i {
+            font-size: 4rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover i {
+            transform: scale(1.1);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--dark);
+            color: white;
+            padding: 10px 0;
+            overflow: hidden;
+            height: 40px;
+            z-index: 10;
+        }
+
+        .scrolling-text {
+            display: block;
+            width: max-content;
+            animation: scroll-left 15s linear infinite;
+        }
+        
+        .scrolling-text span {
+            font-size: 1.1rem;
+            padding-right: 100vw; /* Add padding to create gap */
+            white-space: nowrap;
+        }
+
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); } /* Scroll only half to loop */
+        }
+        
+        /* Language Switcher */
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        .lang-switcher select {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid var(--secondary);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+        }
+        .lang-switcher select option {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Admin Icon */
+        .admin-icon {
+            position: fixed;
+            bottom: 60px; /* Above footer */
+            left: 20px;
+            z-index: 100;
+            cursor: pointer;
+            font-size: 2.2rem;
+            color: var(--secondary);
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 0 5px rgba(0,0,0,0.5));
+        }
+        .admin-icon:hover {
+            transform: scale(1.1);
+        }
+        .admin-icon i {
+            animation: spin 8s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--light);
+            color: var(--dark);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: slideUp 0.4s ease-out;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content[dir="ltr"] { text-align: left; }
+        .modal-content[dir="rtl"] { text-align: right; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            font-size: 1.8rem;
+            color: #888;
+            background: none;
+            border: none;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .modal-content[dir="ltr"] .close-btn { right: 15px; }
+        .modal-content[dir="rtl"] .close-btn { left: 15px; }
+
+        .modal-title {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        /* Modal Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .btn-submit:hover {
+            background: #0a2a4d;
+        }
+        
+        /* Message Styling (Success/Error/Tracking) */
+        .message-box {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+        .message-box.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message-box.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .message-box.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        /* رسالة خطأ داخل المودال للادمن */
+        .modal-error-msg {
+            color: var(--danger);
+            font-weight: 600;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        /* Tracking Results */
+        .tracking-result-item {
+            border: 1px solid #ddd;
+            border-right: 4px solid var(--primary);
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .tracking-result-item p {
+            margin: 5px 0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+        .status-new { background: var(--primary); }
+        .status-in-progress { background: var(--secondary); color: var(--dark); }
+        .status-resolved { background: var(--success); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <select id="lang-select">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+        </select>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header -->
+        <header>
+            <div class="icon"><i class="fas fa-university"></i></div>
+            <h1 data-lang-key="uni_name">جامعة المنيا</h1>
+            <h2 data-lang-key="faculty_name">كلية الطب البيطري</h2>
+            <h3 data-lang-key="unit_name">وحدة تكنولوجيا المعلومات</h3>
+        </header>
+
+        <!-- Content Wrapper -->
+        <main class="content-wrapper">
+            <div class="card" id="submit-btn">
+                <i class="fas fa-file-alt"></i>
+                <h2 data-lang-key="submit_title">تقديم طلب</h2>
+            </div>
+            <div class="card" id="track-btn">
+                <i class="fas fa-search-location"></i>
+                <h2 data-lang-key="track_title">متابعة طلب</h2>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Icon -->
+    <div class="admin-icon" id="admin-icon">
+        <i class="fas fa-cog"></i>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="scrolling-text" id="scrolling-text-container">
+            <span data-lang-key="footer_design">تصميم وحدة تكنولوجيا المعلومات (م. بولس سمير)</span>
+            <span data-lang-key="footer_design" aria-hidden="true">تصميم وحدة تكنولوجيا المعلومات (م. بولس سمير)</span>
+        </div>
+    </footer>
+    
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content" id="modal-content">
+            <button class="close-btn" id="close-modal">&times;</button>
+            <div id="modal-body">
+                <!-- Content will be injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Firebase Configuration ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyA9mdJ8xvMtd0uIYptXqwiSGZkesEL338g",
+            authDomain: "myproject-ed586.firebaseapp.com",
+            databaseURL: "https://myproject-ed586-default-rtdb.firebaseio.com",
+            projectId: "myproject-ed586",
+            storageBucket: "myproject-ed586.firebasestorage.app",
+            messagingSenderId: "891192063496",
+            appId: "1:891192063496:web:1e7a557fed1e89704ac3bd"
+        };
+
+        // --- Initialize Firebase ---
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // --- Language Dictionary ---
+        const lang = {
+            "ar": {
+                "uni_name": "جامعة المنيا",
+                "faculty_name": "كلية الطب البيطري",
+                "unit_name": "وحدة تكنولوجيا المعلومات",
+                "submit_title": "تقديم طلب (شكوى / استفسار / خدمة)",
+                "track_title": "متابعة طلب",
+                "footer_design": "تصميم وحدة تكنولوجيا المعلومات (م. بولس سمير)",
+                "admin_prompt": "الرجاء إدخال كلمة مرور المدير:",
+                "admin_error": "كلمة المرور غير صحيحة!",
+                "admin_success": "تم التحقق بنجاح. جاري فتح لوحة التحكم...",
+                "modal_admin_title": "دخول الإدارة",
+                "form_admin_pass": "كلمة المرور",
+                "form_admin_btn": "دخول",
+                "modal_submit_title": "نموذج تقديم طلب",
+                "modal_track_title": "نموذج متابعة طلب",
+                "form_name": "الاسم بالكامل",
+                "form_nid": "الرقم القومي (للمتابعة)",
+                "form_nid_tooltip": "يجب أن يتكون الرقم القومي من 14 رقم",
+                "form_email": "البريد الإلكتروني",
+                "form_phone": "رقم الهاتف",
+                "form_type": "نوع الطلب",
+                "form_type_complaint": "شكوى",
+                "form_type_inquiry": "استفسار",
+                "form_type_service": "طلب خدمة",
+                "form_message": "تفاصيل الطلب",
+                "form_submit_btn": "إرسال الطلب",
+                "form_track_btn": "تتبع الطلب",
+                "submit_success_msg": "تم إرسال رسالتك بنجاح! رقم التتبع:",
+                "track_no_results": "لا توجد طلبات مرتبطة بهذا الرقم القومي.",
+                "track_error": "حدث خطأ أثناء البحث:",
+                "status_new": "جديد",
+                "status_in_progress": "قيد المعالجة",
+                "status_resolved": "تم الحل",
+                "form_tracking_id": "رقم التتبع",
+                "form_request_type": "نوع الطلب",
+                "form_date": "تاريخ التقديم",
+                "form_status": "الحالة",
+                "form_message_content": "نص الرسالة"
+            },
+            "en": {
+                "uni_name": "Minia University",
+                "faculty_name": "Faculty of Veterinary Medicine",
+                "unit_name": "IT Unit",
+                "submit_title": "Submit a Request (Complaint / Inquiry / Service)",
+                "track_title": "Track a Request",
+                "footer_design": "Designed by the IT Unit (Eng. Boles Samir)",
+                "admin_prompt": "Please enter the admin password:",
+                "admin_error": "Incorrect password!",
+                "admin_success": "Authenticated. Opening admin panel...",
+                "modal_admin_title": "Admin Login",
+                "form_admin_pass": "Password",
+                "form_admin_btn": "Login",
+                "modal_submit_title": "Request Submission Form",
+                "modal_track_title": "Request Tracking Form",
+                "form_name": "Full Name",
+                "form_nid": "National ID (for tracking)",
+                "form_nid_tooltip": "National ID must be 14 digits",
+                "form_email": "Email Address",
+                "form_phone": "Phone Number",
+                "form_type": "Request Type",
+                "form_type_complaint": "Complaint",
+                "form_type_inquiry": "Inquiry",
+                "form_type_service": "Service Request",
+                "form_message": "Request Details",
+                "form_submit_btn": "Submit Request",
+                "form_track_btn": "Track Request",
+                "submit_success_msg": "Your message has been sent successfully! Tracking ID:",
+                "track_no_results": "No requests found for this National ID.",
+                "track_error": "Error during search:",
+                "status_new": "New",
+                "status_in_progress": "In Progress",
+                "status_resolved": "Resolved",
+                "form_tracking_id": "Tracking ID",
+                "form_request_type": "Request Type",
+                "form_date": "Submission Date",
+                "form_status": "Status",
+                "form_message_content": "Message"
+            },
+            "fr": {
+                "uni_name": "Université de Minia",
+                "faculty_name": "Faculté de Médecine Vétérinaire",
+                "unit_name": "Unité Informatique",
+                "submit_title": "Soumettre une demande",
+                "track_title": "Suivre une demande",
+                "footer_design": "Conçu par l'Unité Informatique (Ing. Boles Samir)",
+                "admin_prompt": "Veuillez saisir le mot de passe administrateur:",
+                "admin_error": "Mot de passe incorrect!",
+                "admin_success": "Authentifié. Ouverture...",
+                "modal_admin_title": "Connexion Admin",
+                "form_admin_pass": "Mot de passe",
+                "form_admin_btn": "Connexion",
+                "modal_submit_title": "Formulaire de soumission",
+                "modal_track_title": "Formulaire de suivi",
+                "form_name": "Nom complet",
+                "form_nid": "Numéro d'identité (pour le suivi)",
+                "form_nid_tooltip": "Le numéro d'identité doit comporter 14 chiffres",
+                "form_email": "Adresse e-mail",
+                "form_phone": "Numéro de téléphone",
+                "form_type": "Type de demande",
+                "form_type_complaint": "Plainte",
+                "form_type_inquiry": "Requête",
+                "form_type_service": "Demande de service",
+                "form_message": "Détails de la demande",
+                "form_submit_btn": "Envoyer",
+                "form_track_btn": "Suivre",
+                "submit_success_msg": "Message envoyé! ID de suivi:",
+                "track_no_results": "Aucune demande trouvée.",
+                "track_error": "Erreur:",
+                "status_new": "Nouveau",
+                "status_in_progress": "En cours",
+                "status_resolved": "Résolu",
+                "form_tracking_id": "ID de suivi",
+                "form_request_type": "Type de demande",
+                "form_date": "Date",
+                "form_status": "Statut",
+                "form_message_content": "Message"
+            },
+            "es": {
+                "uni_name": "Universidad de Minia",
+                "faculty_name": "Facultad de Medicina Veterinaria",
+                "unit_name": "Unidad de TI",
+                "submit_title": "Enviar una solicitud",
+                "track_title": "Rastrear una solicitud",
+                "footer_design": "Diseñado por la Unidad de TI (Ing. Boles Samir)",
+                "admin_prompt": "Por favor, ingrese la contraseña de administrador:",
+                "admin_error": "¡Contraseña incorrecta!",
+                "admin_success": "Autenticado. Abriendo...",
+                "modal_admin_title": "Acceso Admin",
+                "form_admin_pass": "Contraseña",
+                "form_admin_btn": "Acceder",
+                "modal_submit_title": "Formulario de solicitud",
+                "modal_track_title": "Formulario de seguimiento",
+                "form_name": "Nombre completo",
+                "form_nid": "ID Nacional (para seguimiento)",
+                "form_nid_tooltip": "El ID nacional debe tener 14 dígitos",
+                "form_email": "Correo electrónico",
+                "form_phone": "Número de teléfono",
+                "form_type": "Tipo de solicitud",
+                "form_type_complaint": "Queja",
+                "form_type_inquiry": "Consulta",
+                "form_type_service": "Servicio",
+                "form_message": "Detalles de la solicitud",
+                "form_submit_btn": "Enviar",
+                "form_track_btn": "Rastrear",
+                "submit_success_msg": "¡Mensaje enviado! ID de seguimiento:",
+                "track_no_results": "No se encontraron solicitudes.",
+                "track_error": "Error:",
+                "status_new": "Nuevo",
+                "status_in_progress": "En progreso",
+                "status_resolved": "Resuelto",
+                "form_tracking_id": "ID de seguimiento",
+                "form_request_type": "Tipo de solicitud",
+                "form_date": "Fecha",
+                "form_status": "Estado",
+                "form_message_content": "Mensaje"
+            }
+        };
+
+        // --- DOM Elements ---
+        const langSelect = document.getElementById('lang-select');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        const modalBody = document.getElementById('modal-body');
+        const closeModalBtn = document.getElementById('close-modal');
+        const submitBtn = document.getElementById('submit-btn');
+        const trackBtn = document.getElementById('track-btn');
+        const adminIcon = document.getElementById('admin-icon');
+
+        let currentLang = 'ar';
+
+        // --- Functions ---
+        
+        function changeLanguage(selectedLang) {
+            currentLang = selectedLang;
+            const langData = lang[selectedLang];
+            
+            if (selectedLang === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';
+            } else {
+                document.documentElement.lang = selectedLang;
+                document.documentElement.dir = 'ltr';
+            }
+
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
+                const key = el.getAttribute('data-lang-key');
+                if (langData[key]) {
+                    el.textContent = langData[key];
+                }
+            });
+            
+            const footerContainer = document.getElementById('scrolling-text-container');
+            footerContainer.innerHTML = '';
+            const span1 = document.createElement('span');
+            span1.setAttribute('data-lang-key', 'footer_design');
+            span1.textContent = langData['footer_design'];
+            const span2 = document.createElement('span');
+            span2.setAttribute('data-lang-key', 'footer_design');
+            span2.setAttribute('aria-hidden', 'true');
+            span2.textContent = langData['footer_design'];
+            footerContainer.appendChild(span1);
+            footerContainer.appendChild(span2);
+        }
+
+        function openModal(content) {
+            modalBody.innerHTML = content;
+            modalOverlay.style.display = 'flex';
+            modalContent.dir = document.documentElement.dir;
+        }
+
+        function closeModal() {
+            modalOverlay.style.display = 'none';
+            modalBody.innerHTML = '';
+        }
+
+        function getSubmitFormHTML(langKey) {
+            const l = lang[langKey];
+            return `
+                <h3 class="modal-title" data-lang-key="modal_submit_title">${l.modal_submit_title}</h3>
+                <div id="form-message-container"></div> <!-- For success/error messages -->
+                <form id="submissionForm">
+                    <div class="form-group">
+                        <label for="name" data-lang-key="form_name">${l.form_name}</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nationalId" data-lang-key="form_nid">${l.form_nid}</label>
+                        <input type="text" id="nationalId" pattern="[0-9]{14}" title="${l.form_nid_tooltip}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email" data-lang-key="form_email">${l.form_email}</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone" data-lang-key="form_phone">${l.form_phone}</label>
+                        <input type="tel" id="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="type" data-lang-key="form_type">${l.form_type}</label>
+                        <select id="type" required>
+                            <option value="complaint" data-lang-key="form_type_complaint">${l.form_type_complaint}</option>
+                            <option value="inquiry" data-lang-key="form_type_inquiry">${l.form_type_inquiry}</option>
+                            <option value="service" data-lang-key="form_type_service">${l.form_type_service}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="message" data-lang-key="form_message">${l.form_message}</label>
+                        <textarea id="message" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit" data-lang-key="form_submit_btn">${l.form_submit_btn}</button>
+                </form>
+            `;
+        }
+
+        function getTrackFormHTML(langKey) {
+            const l = lang[langKey];
+            return `
+                <h3 class="modal-title" data-lang-key="modal_track_title">${l.modal_track_title}</h3>
+                <form id="trackingForm">
+                    <div class="form-group">
+                        <label for="trackNationalId" data-lang-key="form_nid">${l.form_nid}</label>
+                        <input type="text" id="trackNationalId" pattern="[0-9]{14}" title="${l.form_nid_tooltip}" required>
+                    </div>
+                    <button type="submit" class="btn-submit" data-lang-key="form_track_btn">${l.form_track_btn}</button>
+                </form>
+                <div id="trackingResults" style="margin-top: 20px;">
+                    <!-- Tracking results will appear here -->
+                </div>
+            `;
+        }
+        
+        // --- دالة جديدة لمودال الادمن ---
+        function getAdminFormHTML(langKey) {
+            const l = lang[langKey];
+            return `
+                <h3 class="modal-title" data-lang-key="modal_admin_title">${l.modal_admin_title}</h3>
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label for="adminPassword" data-lang-key="form_admin_pass">${l.form_admin_pass}</label>
+                        <input type="password" id="adminPassword" required>
+                    </div>
+                    <div id="admin-error-msg" class="modal-error-msg"></div> <!-- لعرض رسالة الخطأ -->
+                    <button type="submit" class="btn-submit" data-lang-key="form_admin_btn">${l.form_admin_btn}</button>
+                </form>
+            `;
+        }
+        
+        function showFormMessage(containerId, message, type = 'success') {
+            const container = document.getElementById(containerId);
+            if(container) {
+                container.innerHTML = `<div class="message-box ${type}">${message}</div>`;
+            }
+        }
+
+        // --- Event Listeners ---
+        
+        langSelect.addEventListener('change', (e) => {
+            changeLanguage(e.target.value);
+        });
+
+        // Submit Modal Logic
+        submitBtn.addEventListener('click', () => {
+            openModal(getSubmitFormHTML(currentLang));
+            
+            const submissionForm = document.getElementById('submissionForm');
+            if(submissionForm) {
+                submissionForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const name = document.getElementById('name').value;
+                    const nationalId = document.getElementById('nationalId').value;
+                    const email = document.getElementById('email').value;
+                    const phone = document.getElementById('phone').value;
+                    const type = document.getElementById('type').value;
+                    const message = document.getElementById('message').value;
+                    
+                    const trackingId = 'TRK' + Date.now();
+                    
+                    const newSubmissionRef = database.ref('submissions').push();
+                    newSubmissionRef.set({
+                        name: name,
+                        nationalId: nationalId,
+                        email: email,
+                        phone: phone,
+                        type: type,
+                        message: message,
+                        timestamp: new Date().toISOString(),
+                        status: 'new',
+                        trackingId: trackingId
+                    }).then(() => {
+                        const successMsg = `${lang[currentLang].submit_success_msg} <strong>${trackingId}</strong>`;
+                        showFormMessage('form-message-container', successMsg, 'success');
+                        submissionForm.reset();
+                    }).catch((error) => {
+                        showFormMessage('form-message-container', `Error: ${error.message}`, 'error');
+                    });
+                });
+            }
+        });
+
+        // Track Modal Logic
+        trackBtn.addEventListener('click', () => {
+            openModal(getTrackFormHTML(currentLang));
+            
+            const trackingForm = document.getElementById('trackingForm');
+            if(trackingForm) {
+                trackingForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nationalId = document.getElementById('trackNationalId').value;
+                    const resultsContainer = document.getElementById('trackingResults');
+                    resultsContainer.innerHTML = ''; // Clear old results
+
+                    const submissionsRef = database.ref('submissions');
+                    submissionsRef.orderByChild('nationalId').equalTo(nationalId).once('value')
+                        .then((snapshot) => {
+                            const submissions = snapshot.val();
+                            if (submissions) {
+                                const submissionsArray = Object.entries(submissions);
+                                submissionsArray.sort((a, b) => new Date(b[1].timestamp) - new Date(a[1].timestamp));
+                                
+                                submissionsArray.forEach(([key, submission]) => {
+                                    const date = new Date(submission.timestamp);
+                                    const formattedDate = date.toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : 'en-US');
+                                    
+                                    let statusText = submission.status;
+                                    let statusClass = `status-${submission.status}`;
+                                    if(submission.status === 'new') statusText = lang[currentLang].status_new;
+                                    if(submission.status === 'in-progress') statusText = lang[currentLang].status_in_progress;
+                                    if(submission.status === 'resolved') statusText = lang[currentLang].status_resolved;
+                                    
+                                    const submissionElement = document.createElement('div');
+                                    submissionElement.className = 'tracking-result-item';
+                                    submissionElement.innerHTML = `
+                                        <p><strong>${lang[currentLang].form_tracking_id}:</strong> ${submission.trackingId}</p>
+                                        <p><strong>${lang[currentLang].form_request_type}:</strong> ${submission.type}</p>
+                                        <p><strong>${lang[currentLang].form_date}:</strong> ${formattedDate}</p>
+                                        <p><strong>${lang[currentLang].form_message_content}:</strong> ${submission.message}</p>
+                                        <p><strong>${lang[currentLang].form_status}:</strong> <span class="status-badge ${statusClass}">${statusText}</span></p>
+                                    `;
+                                    resultsContainer.appendChild(submissionElement);
+                                });
+                            } else {
+                                showFormMessage('trackingResults', lang[currentLang].track_no_results, 'info');
+                            }
+                        })
+                        .catch((error) => {
+                            showFormMessage('trackingResults', `${lang[currentLang].track_error} ${error.message}`, 'error');
+                        });
+                });
+            }
+        });
+
+        // Modal Close Buttons
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+
+        // --- تعديل --- Admin Icon Logic
+        adminIcon.addEventListener('click', () => {
+            // 1. افتح المودال المخصص
+            openModal(getAdminFormHTML(currentLang));
+            
+            const adminLoginForm = document.getElementById('adminLoginForm');
+            const adminPasswordInput = document.getElementById('adminPassword');
+            const errorMsgContainer = document.getElementById('admin-error-msg');
+
+            if (adminLoginForm) {
+                // 2. أضف مستمع لنموذج تسجيل الدخول
+                adminLoginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const password = adminPasswordInput.value;
+                    
+                    if (password === '85208520') {
+                        // 3. كلمة المرور صحيحة
+                        // alert(lang[currentLang]['admin_success']); // اختياري، يمكن الاستغناء عنها
+                        window.open('admin.html', '_blank'); // افتح تاب الادمن
+                        closeModal(); // أغلق مودال كلمة المرور
+                    } else {
+                        // 4. كلمة المرور خاطئة
+                        errorMsgContainer.textContent = lang[currentLang]['admin_error'];
+                        adminPasswordInput.value = ''; // أفرغ حقل كلمة المرور
+                        adminPasswordInput.focus();
+                    }
+                });
+            }
+        });
+        
+        // Initial Language Load
+        changeLanguage('ar');
+
+    </script>
+</body>
+</html>
